@@ -1,5 +1,6 @@
 package org.example.operaciones;
 
+import org.example.modelos.AuditoriaSistema;
 import org.example.modelos.Empleado;
 import org.example.modelos.Empresa;
 
@@ -10,24 +11,31 @@ import java.util.List;
 public class OperacionEmpleado implements IOperacionEmpleado {
 
     private HashMap<Integer, Empleado> empleados = new HashMap<>();
+    private AuditoriaSistema auditoria = AuditoriaSistema.getInstancia();
+
+
+
 
 
     @Override
     public void agregarEmpleado(Empleado empleado) {
         empleados.put(empleado.getId(), empleado);
+        auditoria.registrar("se agrego empleado" + empleado.getNombre());
 
     }
 
     @Override
     public void eliminarEmpleado(int id) {
+        Empleado e = empleados.get(id);
         empleados.remove(id);
-
+        if (e != null) auditoria.registrar("Se eliminó el empleado: " + e.getNombre());
     }
 
     @Override
     public Empleado actualizarEmpleado(Empleado empleado) {
         if (empleados.containsKey(empleado.getId())) {
             empleados.put(empleado.getId(), empleado);
+            auditoria.registrar("se actualiza empleado" + empleado.getNombre());
             return empleado;
         }
         return null;

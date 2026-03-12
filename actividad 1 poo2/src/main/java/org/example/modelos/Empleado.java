@@ -1,5 +1,7 @@
 package org.example.modelos;
 
+import org.example.operaciones.EstrategiaPago;
+
 public abstract class Empleado {
 
     private int id;
@@ -8,10 +10,12 @@ public abstract class Empleado {
     private int edad;
     private double sueldo;
     private Cargo cargo;
-    private  Empresa empresa;
+    private Empresa empresa;
+    private EstrategiaPago estrategiaPago;
 
-    public Empleado(int id, double sueldo, Cargo cargo,
+    public Empleado( int id, double sueldo, Cargo cargo,
                     int edad, String nombre, String documento, Empresa empresa) {
+
         this.id = id;
         this.sueldo = sueldo;
         this.cargo = cargo;
@@ -21,7 +25,12 @@ public abstract class Empleado {
         this.empresa = empresa;
     }
 
-    public abstract double calcularSueldo();
+    public double calcularSueldo() {
+        if (estrategiaPago != null) {
+            return estrategiaPago.calcularPago();
+        }
+        return sueldo;
+    }
 
     @Override
     public String toString() {
@@ -36,7 +45,15 @@ public abstract class Empleado {
                 '}';
     }
 
-    // getters y setters...
+    // getters y setters
+
+    public EstrategiaPago getEstrategiaPago() {
+        return estrategiaPago;
+    }
+
+    public void setEstrategiaPago(EstrategiaPago estrategiaPago) {
+        this.estrategiaPago = estrategiaPago;
+    }
 
     public int getId() {
         return id;
