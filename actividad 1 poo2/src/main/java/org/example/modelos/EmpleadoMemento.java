@@ -5,14 +5,13 @@ public class EmpleadoMemento {
     private double sueldo;
     private String area;
 
-    public EmpleadoMemento(double sueldo, String nombre, String area) {
-        this.sueldo = sueldo;
+    public EmpleadoMemento(String nombre,double sueldo, String area) {
         this.nombre = nombre;
+        this.sueldo = sueldo;
         this.area = area;
     }
 
-    public EmpleadoMemento(String nombre, double sueldo, String area) {
-    }
+
 
     public String getNombre() {
         return nombre;

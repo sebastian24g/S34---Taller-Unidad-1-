@@ -12,8 +12,8 @@ public class PagoPorHoras implements EstrategiaPago {
         this.horas = horas;
     }
 
-    @Override
     public double calcularPago() {
-        return 0;
+        return suelHora * horas;
     }
+
 }

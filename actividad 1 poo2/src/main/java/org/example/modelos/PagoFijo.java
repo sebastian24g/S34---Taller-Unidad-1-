@@ -10,8 +10,7 @@ public class PagoFijo implements EstrategiaPago {
     }
 
 
-    @Override
     public double calcularPago() {
-        return 0;
+        return sueldoFijo;
     }
 }

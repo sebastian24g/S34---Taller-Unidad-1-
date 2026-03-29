@@ -1,34 +1,22 @@
 package org.example.modelos;
 
-
 public class GestorRespaldo {
+
     private EmpleadoMemento respaldo;
 
-    // Guarda el estado actual del empleado
+    // Solo pide al empleado su memento — no accede a sus datos
     public void guardar(Empleado empleado) {
-        String area = "";
-        if (empleado instanceof GestorProyectos gp) {
-            area = gp.getArea();
-        }
-        respaldo = new EmpleadoMemento(
-                empleado.getNombre(),
-                empleado.getSueldo(),
-                area
-        );
+        respaldo = empleado.guardarEstado();
         System.out.println("Respaldo guardado para: " + empleado.getNombre());
     }
 
-    // Restaura el estado anterior al empleado
+    // Solo devuelve el memento al empleado — no lo modifica
     public void restaurar(Empleado empleado) {
         if (respaldo == null) {
-            System.out.println(" No hay respaldo disponible.");
+            System.out.println("No hay respaldo disponible.");
             return;
         }
-        empleado.setNombre(respaldo.getNombre());
-        empleado.setSueldo(respaldo.getSueldo());
-        if (empleado instanceof GestorProyectos gp) {
-            gp.setArea(respaldo.getArea());
-        }
+        empleado.restaurarEstado(respaldo);
         System.out.println("Estado restaurado para: " + empleado.getNombre());
     }
 }

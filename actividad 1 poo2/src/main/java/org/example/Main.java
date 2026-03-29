@@ -1,6 +1,7 @@
 package org.example;
 import org.example.operaciones.*;
 import org.example.modelos.*;
+import org.example.modelos.TareaCalculoNomina;
 
 import java.util.List;
 import java.util.Scanner;
@@ -15,36 +16,50 @@ public class Main {
     public static void main(String[] args) {
         int opcion;
         do {
-            System.out.println("\ngestión de empresas");
-            System.out.println("1. Crear empresa");
-            System.out.println("2. Crear empleado");
-            System.out.println("3. Listar empresas");
-            System.out.println("4. Listar empleados");
-            System.out.println("5. Buscar por documento");
-            System.out.println("6. Calcular sueldo");
-            System.out.println("7. Contar empleados por empresa");
-            System.out.println("8. Ver auditoria");
-            System.out.println("9. Cambiar estrategia de pago");
-            System.out.println("10. Modificar empleado");
-            System.out.println("11. Deshacer última modificación");
-            System.out.println("0. Salir");
-            System.out.print("Elige la opción: ");
-            opcion = Integer.parseInt(sc.nextLine());
+            try {
+                System.out.println("\nGestión de empresas");
+                System.out.println("1. Crear empresa");
+                System.out.println("2. Crear empleado");
+                System.out.println("3. Listar empresas");
+                System.out.println("4. Listar empleados");
+                System.out.println("5. Buscar por documento");
+                System.out.println("6. Calcular sueldo");
+                System.out.println("7. Contar empleados por empresa");
+                System.out.println("8. Ver auditoria");
+                System.out.println("9. Cambiar estrategia de pago");
+                System.out.println("10. Modificar empleado");
+                System.out.println("11. Deshacer última modificación");
+                System.out.println("12. Calcular nómina total");
+                System.out.println("0. Salir");
 
-            switch (opcion) {
-                case 1 -> agregarEmpresa();
-                case 2 -> agregarEmpleado();
-                case 3 -> listarEmpresas();
-                case 4 -> listarEmpleados();
-                case 5 -> buscarPorDocumento();
-                case 6 -> calcularSueldo();
-                case 7 -> contarEmpleadosPorEmpresa();
-                case 8 -> AuditoriaSistema.getInstancia().mostrarRegistros();
-                case 9 -> cambiarEstrategiaPago();
-                case 10 -> modificarEmpleado();
-                case 11 -> deshacerModificacion();
-                case 0 -> System.out.println("¡Hasta luego!");
-                default -> System.out.println("Opción no válida.");
+                opcion = leerEntero("Elige la opción: ");
+
+                switch (opcion) {
+                    case 1 -> agregarEmpresa();
+                    case 2 -> agregarEmpleado();
+                    case 3 -> listarEmpresas();
+                    case 4 -> listarEmpleados();
+                    case 5 -> buscarPorDocumento();
+                    case 6 -> calcularSueldo();
+                    case 7 -> contarEmpleadosPorEmpresa();
+                    case 8 -> AuditoriaSistema.getInstancia().mostrarRegistros();
+                    case 9 -> cambiarEstrategiaPago();
+                    case 10 -> modificarEmpleado();
+                    case 11 -> deshacerModificacion();
+                    case 12 -> calcularNominaTotal();
+                    case 0 -> System.out.println("¡Hasta luego!");
+                    default -> System.out.println("Opción no válida.");
+                }
+
+            } catch (DatosInvalidosException e) {
+                System.out.println(" Dato inválido: " + e.getMessage());
+                opcion = -1;
+            } catch (EmpleadoNoEncontradoException e) {
+                System.out.println("advertencia " + e.getMessage());
+                opcion = -1;
+            } catch (Exception e) {
+                System.out.println(" Error inesperado: " + e.getMessage());
+                opcion = -1;
             }
         } while (opcion != 0);
     }
@@ -90,38 +105,27 @@ public class Main {
         for (int i = 0; i < empresas.size(); i++) {
             System.out.println((i + 1) + ". " + empresas.get(i).getNombre());
         }
-        System.out.print("Selecciona el número de empresa: ");
-        int idx = Integer.parseInt(sc.nextLine()) - 1;
+        int idx = leerEntero("Selecciona el número de empresa: ") - 1;
         Empresa empresaSeleccionada = empresas.get(idx);
 
         System.out.print("Nombre: ");
         String nombre = sc.nextLine();
         System.out.print("Documento: ");
         String documento = sc.nextLine();
-        System.out.print("Edad: ");
-        int edad = Integer.parseInt(sc.nextLine());
-        System.out.print("Sueldo base: ");
-        double sueldo = Double.parseDouble(sc.nextLine());
-        System.out.print("Sueldo por hora: ");
-        double sueldoHora = Double.parseDouble(sc.nextLine());
-        System.out.print("Horas trabajadas: ");
-        int horas = Integer.parseInt(sc.nextLine());
-
-        System.out.print("ID cargo: ");
-        int idCargo = Integer.parseInt(sc.nextLine());
+        int edad = leerEntero("Edad: ");
+        double sueldo = leerDecimal("Sueldo base: ");
+        double sueldoHora = leerDecimal("Sueldo por hora: ");
+        int horas = leerEntero("Horas trabajadas: ");
+        int idCargo = leerEntero("ID cargo: ");
         System.out.print("Nombre cargo: ");
         String nombreCargo = sc.nextLine();
         System.out.print("Descripción cargo: ");
         String descCargo = sc.nextLine();
         Cargo cargo = new Cargo(idCargo, descCargo, nombreCargo);
 
-        System.out.println("Tipo: 1.Desarrollador  2.Administrador  3.GestorProyectos");
-        System.out.print("Tipo: ");
-        int tipo = Integer.parseInt(sc.nextLine());
+        int tipo = leerEntero("Tipo (1.Desarrollador 2.Administrador 3.GestorProyectos): ");
 
         int id = (int)(Math.random() * 1000);
-        Empleado empleado = null;
-
         String area = "";
         if (tipo == 3) {
             System.out.print("Área: ");
@@ -135,15 +139,13 @@ public class Main {
             default -> "";
         };
 
-        empleado = EmpleadoFactory.crearEmpleado(tipoStr, id, sueldo, cargo, edad,
+        Empleado empleado = EmpleadoFactory.crearEmpleado(tipoStr, id, sueldo, cargo, edad,
                 nombre, documento, empresaSeleccionada, sueldoHora, horas, area);
 
         if (empleado != null) {
             opEmpleado.agregarEmpleado(empleado);
-            System.out.println(" Empleado '" + nombre + "' agregado con ID: " + id);
+            System.out.println("Empleado '" + nombre + "' agregado con ID: " + id);
         }
-
-
     }
     static void listarEmpleados() {
         System.out.println("Lista de Empleados");
@@ -180,7 +182,7 @@ public class Main {
     static void calcularSueldo() {
         System.out.println("Calcular Sueldo");
         System.out.print("Ingresa el ID del empleado: ");
-        int id = Integer.parseInt(sc.nextLine());
+        int id = leerEntero("ID del empleado: ");
 
         double sueldo = opEmpleado.calcularSueldo(id);
 
@@ -210,39 +212,31 @@ public class Main {
     }
     static void cambiarEstrategiaPago() {
         System.out.println("Cambiar Estrategia de Pago");
-        System.out.print("ID del empleado: ");
-        int id = Integer.parseInt(sc.nextLine());
+        int id = leerEntero("ID del empleado: ");
 
         Empleado empleado = opEmpleado.obtenerEmpleado(id);
         if (empleado == null) {
-            System.out.println(" Empleado no encontrado.");
-            return;
+            throw new EmpleadoNoEncontradoException("No se encontró empleado con ID: " + id);
         }
 
         System.out.println("Estrategias disponibles:");
         System.out.println("1. Pago por hora");
         System.out.println("2. Pago fijo");
         System.out.println("3. Pago por comisión");
-        System.out.print("Elige: ");
-        int tipo = Integer.parseInt(sc.nextLine());
+        int tipo = leerEntero("Elige: ");
 
         if (tipo == 1) {
-            System.out.print("Sueldo por hora: ");
-            double sh = Double.parseDouble(sc.nextLine());
-            System.out.print("Horas: ");
-            int h = Integer.parseInt(sc.nextLine());
+            double sh = leerDecimal("Sueldo por hora: ");
+            int h = leerEntero("Horas: ");
             empleado.setEstrategiaPago(new PagoPorHoras(sh, h));
 
         } else if (tipo == 2) {
-            System.out.print("Salario fijo: ");
-            double sf = Double.parseDouble(sc.nextLine());
+            double sf = leerDecimal("Salario fijo: ");
             empleado.setEstrategiaPago(new PagoFijo(sf));
 
         } else if (tipo == 3) {
-            System.out.print("Sueldo base: ");
-            double sb = Double.parseDouble(sc.nextLine());
-            System.out.print("Comisión: ");
-            double c = Double.parseDouble(sc.nextLine());
+            double sb = leerDecimal("Sueldo base: ");
+            double c = leerDecimal("Comisión: ");
             empleado.setEstrategiaPago(new PagoComision(sb, c));
 
         } else {
@@ -254,16 +248,13 @@ public class Main {
     }
     static void modificarEmpleado() {
         System.out.println("Modificar Empleado");
-        System.out.print("ID del empleado: ");
-        int id = Integer.parseInt(sc.nextLine());
+        int id = leerEntero("ID del empleado: ");
 
         Empleado empleado = opEmpleado.obtenerEmpleado(id);
         if (empleado == null) {
-            System.out.println("Empleado no encontrado.");
-            return;
+            throw new EmpleadoNoEncontradoException("No se encontró empleado con ID: " + id);
         }
 
-        // Guardamos respaldo ANTES de modificar
         gestorRespaldos.guardar(empleado);
 
         System.out.print("Nuevo nombre (" + empleado.getNombre() + "): ");
@@ -272,7 +263,7 @@ public class Main {
 
         System.out.print("Nuevo sueldo (" + empleado.getSueldo() + "): ");
         String nuevoSueldo = sc.nextLine();
-        if (!nuevoSueldo.isEmpty()) empleado.setSueldo(Double.parseDouble(nuevoSueldo));
+        if (!nuevoSueldo.isEmpty()) empleado.setSueldo(leerDecimal("Nuevo sueldo: "));
 
         if (empleado instanceof GestorProyectos gp) {
             System.out.print("Nueva área (" + gp.getArea() + "): ");
@@ -281,22 +272,55 @@ public class Main {
         }
 
         AuditoriaSistema.getInstancia().registrar("Se modificó el empleado: " + empleado.getNombre());
-        System.out.println(" Empleado modificado.");
+        System.out.println("Empleado modificado.");
     }
 
     static void deshacerModificacion() {
         System.out.println("Deshacer última modificación");
-        System.out.print("ID del empleado: ");
-        int id = Integer.parseInt(sc.nextLine());
+        int id = leerEntero("ID del empleado: ");
 
         Empleado empleado = opEmpleado.obtenerEmpleado(id);
         if (empleado == null) {
-            System.out.println(" Empleado no encontrado.");
-            return;
+            throw new EmpleadoNoEncontradoException("No se encontró empleado con ID: " + id);
         }
 
         gestorRespaldos.restaurar(empleado);
         AuditoriaSistema.getInstancia().registrar("Se deshizo modificación de: " + empleado.getNombre());
     }
+    static int leerEntero(String mensaje) {
+        try {
+            System.out.print(mensaje);
+            return Integer.parseInt(sc.nextLine());
+        } catch (NumberFormatException e) {
+            throw new DatosInvalidosException("Por favor, ingrese solo números enteros.");
+        }
+    }
+
+    static double leerDecimal(String mensaje) {
+        try {
+            System.out.print(mensaje);
+            return Double.parseDouble(sc.nextLine());
+        } catch (NumberFormatException e) {
+            throw new DatosInvalidosException("Por favor, ingrese solo números para el sueldo.");
+        }
+    }
+    static void calcularNominaTotal() {
+        System.out.println("Calcular Nómina Total");
+        List<Empleado> empleados = opEmpleado.listaEmpleado();
+
+        if (empleados.isEmpty()) {
+            System.out.println("No hay empleados registrados.");
+            return;
+        }
+
+        System.out.println("Calculando nómina en segundo plano...");
+        System.out.println("El menú sigue disponible.\n");
+
+        TareaCalculoNomina tarea = new TareaCalculoNomina(empleados);
+        Thread hilo = new Thread(tarea);
+        hilo.start();
+    }
+
 
 }
+

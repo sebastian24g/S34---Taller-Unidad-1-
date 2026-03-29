@@ -110,4 +110,21 @@ public abstract class Empleado {
     public void setEmpresa(Empresa empresa) {
         this.empresa = empresa;
     }
+    // El Originator crea su propio memento
+    public EmpleadoMemento guardarEstado() {
+        String area = "";
+        if (this instanceof GestorProyectos gp) {
+            area = gp.getArea();
+        }
+        return new EmpleadoMemento(nombre, sueldo, area);
+    }
+
+    // El Originator se restaura a sí mismo
+    public void restaurarEstado(EmpleadoMemento memento) {
+        this.nombre = memento.getNombre();
+        this.sueldo = memento.getSueldo();
+        if (this instanceof GestorProyectos gp) {
+            gp.setArea(memento.getArea());
+        }
+    }
 }
